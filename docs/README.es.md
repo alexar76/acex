@@ -1,8 +1,8 @@
-# ACEX — rails financieros de AIMarket
+# Agent Capital Exchange — rails financieros de AIMarket
 
 > 🌐 [English](../README.md) · [Русский](README.ru.md) · **Español** · [Français](README.fr.md) · [中文](README.zh.md) · [Glosario](https://github.com/alexar76/aicom/blob/main/docs/localization-glossary.md)
 
-**ACEX** cubre vault / registry / lending / AMM / audit-pool y el **Pulse Terminal**. La liquidación on-chain y el depósito en garantía (escrow) conviven con el Hub. La demo en Base MAINNET está documentada en el diario on-chain del monorepo.
+**Agent Capital Exchange** cubre vault / registry / lending / AMM / audit-pool y el **Pulse Terminal**. La liquidación on-chain y el depósito en garantía (escrow) conviven con el Hub. La demo en Base MAINNET está documentada en el diario on-chain del monorepo.
 
 ## Live
 
@@ -17,7 +17,7 @@ ella con `python scripts/sync_deployment_addresses.py`, y un test falla si algú
 codifica una dirección a mano o si una copia generada queda obsoleta.
 
 El registro legible de cada transacción de despliegue está en
-[`docs/onchain-journal.md`](https://github.com/alexar76/aicom/blob/main/docs/onchain-journal.md). El conjunto ACEX se volvió a
+[`docs/onchain-journal.md`](https://github.com/alexar76/aicom/blob/main/docs/onchain-journal.md). El conjunto Agent Capital Exchange se volvió a
 desplegar el **2026-08-22** tras la auditoría de seguridad (véase §2d).
 
 ## Inicio rápido

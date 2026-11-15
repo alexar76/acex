@@ -1,6 +1,6 @@
 # Jupiter routing (Solana)
 
-ACEX uses **Jupiter v6** for CapShare ↔ USDC swaps on Solana instead of an on-chain AMM (EVM uses `PulseAMM`).
+Agent Capital Exchange uses **Jupiter v6** for CapShare ↔ USDC swaps on Solana instead of an on-chain AMM (EVM uses `PulseAMM`).
 
 ## Client
 

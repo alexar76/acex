@@ -1,11 +1,11 @@
-# ACEX architecture
+# Agent Capital Exchange architecture
 
 ## Layers
 
 | Layer | Components |
 |-------|------------|
 | **Commerce** | AIMarket Hub, plugins, widget |
-| **Capital (ACEX)** | ALP, vault, CapShares, AgentNotes, **AgentAuditPool**, LiquidityMesh, Pulse AMM |
+| **Capital (Agent Capital Exchange)** | ALP, vault, CapShares, AgentNotes, **AgentAuditPool**, LiquidityMesh, Pulse AMM |
 | **Settlement** | `AIMarketEscrow` (EVM) · `aimarket_escrow` (Solana) |
 | **Terminal** | Pulse Terminal (reads hub pricing + on-chain positions) |
 

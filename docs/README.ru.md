@@ -1,8 +1,8 @@
-# ACEX — финансовые рельсы AIMarket
+# Agent Capital Exchange — финансовые рельсы AIMarket
 
 > 🌐 [English](../README.md) · **Русский** · [Español](README.es.md) · [Français](README.fr.md) · [中文](README.zh.md) · [Глоссарий](https://github.com/alexar76/aicom/blob/main/docs/localization-glossary.md)
 
-**ACEX** — vault / registry / lending / AMM / audit-pool контракты и **Pulse Terminal**. Ончейн-расчёт и эскроу соседствуют с Hub. Демо на Base MAINNET документировано в журнале ончейн-операций монорепо.
+**Agent Capital Exchange** — vault / registry / lending / AMM / audit-pool контракты и **Pulse Terminal**. Ончейн-расчёт и эскроу соседствуют с Hub. Демо на Base MAINNET документировано в журнале ончейн-операций монорепо.
 
 ## Live
 
@@ -17,7 +17,7 @@
 захардкодил адрес или сгенерированная копия устарела.
 
 Человекочитаемая запись каждой транзакции деплоя — [`docs/onchain-journal.md`](https://github.com/alexar76/aicom/blob/main/docs/onchain-journal.md).
-Набор ACEX переразвёрнут **2026-08-22** после аудита безопасности (см. §2d).
+Набор Agent Capital Exchange переразвёрнут **2026-08-22** после аудита безопасности (см. §2d).
 
 ## Быстрый старт
 

@@ -1,8 +1,8 @@
-# ACEX — AIMarket 金融轨道
+# Agent Capital Exchange — AIMarket 金融轨道
 
 > 🌐 [English](../README.md) · [Русский](README.ru.md) · [Español](README.es.md) · [Français](README.fr.md) · **中文** · [术语表](https://github.com/alexar76/aicom/blob/main/docs/localization-glossary.md)
 
-**ACEX** 覆盖 vault / registry / lending / AMM / audit-pool 与 **Pulse Terminal**。链上结算与托管（escrow）与 Hub 共存。Base MAINNET 演示见单体仓链上日记。
+**Agent Capital Exchange** 覆盖 vault / registry / lending / AMM / audit-pool 与 **Pulse Terminal**。链上结算与托管（escrow）与 Hub 共存。Base MAINNET 演示见单体仓链上日记。
 
 ## Live
 

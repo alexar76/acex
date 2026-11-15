@@ -1,4 +1,4 @@
-# ACEX contracts (EVM + Solana)
+# Agent Capital Exchange contracts (EVM + Solana)
 
 > **Ecosystem:** [AICOM overview & live demos](https://ecosystem.modelmarket.dev/)
 

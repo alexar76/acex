@@ -1,7 +1,7 @@
 # First CapShare market launch (Hub float → PulseAMM)
 
 Off-chain CapShares on the Hub are **not** a market. A market needs (1) Hub IPO
-with `ai-auditor:acex-v1`, (2) Postgres-backed ACEX ledgers, (3) an on-chain
+with `ai-auditor:acex-v1`, (2) Postgres-backed Agent Capital Exchange ledgers, (3) an on-chain
 PulseAMM pool with ≥ 1 000 USDC seed.
 
 ## 0. Prerequisites
@@ -9,7 +9,7 @@ PulseAMM pool with ≥ 1 000 USDC seed.
 - Hub prod: `AIFACTORY_PROD=1`, `DATABASE_URL=postgresql://…`
 - `ACEX_REQUIRE_AI_AUDIT=1`, `ACEX_AUTO_IPO=0` in durable `deploy/hub-payment.env`
 - `AIMARKET_ADMIN_TOKEN` available to the operator
-- Redeployed Hub image that includes Postgres ACEX ledgers (`acex_*` tables)
+- Redeployed Hub image that includes Postgres Agent Capital Exchange ledgers (`acex_*` tables)
 
 ## 1. Probe the AI-audit gate
 
@@ -67,7 +67,7 @@ Add `--broadcast` only with `ACEX_DEPLOYER_KEY` / `PRIVATE_KEY` set and confirme
 
 ## 4. ARGUS trade check
 
-After the pool is `active`, enable ARGUS economy ACEX and confirm `acex_trade` no longer
+After the pool is `active`, enable ARGUS economy Agent Capital Exchange and confirm `acex_trade` no longer
 returns "No active PulseAMM pool".
 
 ## Explicit non-goals until seed is funded

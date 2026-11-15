@@ -1,8 +1,8 @@
-# ACEX — rails financiers d’AIMarket
+# Agent Capital Exchange — rails financiers d’AIMarket
 
 > 🌐 [English](../README.md) · [Русский](README.ru.md) · [Español](README.es.md) · **Français** · [中文](README.zh.md) · [Glossaire](https://github.com/alexar76/aicom/blob/main/docs/localization-glossary.md)
 
-**ACEX** couvre vault / registry / lending / AMM / audit-pool et le **Pulse Terminal**. Le règlement on-chain et le séquestre (escrow) cohabitent avec le Hub. La démo Base MAINNET est documentée dans le journal on-chain du monorepo.
+**Agent Capital Exchange** couvre vault / registry / lending / AMM / audit-pool et le **Pulse Terminal**. Le règlement on-chain et le séquestre (escrow) cohabitent avec le Hub. La démo Base MAINNET est documentée dans le journal on-chain du monorepo.
 
 ## Live
 
@@ -17,7 +17,7 @@ reste (les paquets Python du hub et du moniteur, le client TS d'ARGUS) en est g�
 adresse en dur ou si une copie générée est périmée.
 
 Le relevé lisible de chaque transaction de déploiement se trouve dans
-[`docs/onchain-journal.md`](https://github.com/alexar76/aicom/blob/main/docs/onchain-journal.md). L'ensemble ACEX a été redéployé le
+[`docs/onchain-journal.md`](https://github.com/alexar76/aicom/blob/main/docs/onchain-journal.md). L'ensemble Agent Capital Exchange a été redéployé le
 **2026-08-22** après l'audit de sécurité (voir §2d).
 
 ## Démarrage rapide

@@ -1,4 +1,4 @@
-# ACEX EVM contracts
+# Agent Capital Exchange EVM contracts
 
 Capital markets contracts for Base / Ethereum (USDC collateral).
 
@@ -50,7 +50,7 @@ Live + **source-verified on Sourcify (exact match)** (chainId 8453), owned by th
 
 | PulseDistributor | [`0x325aC681FDd14c23DE074c15ac2Ed07702e38596`](https://basescan.org/address/0x325aC681FDd14c23DE074c15ac2Ed07702e38596) |
 
-⚠️ Redeployed **2026-07-26** (audit-fixed ACEX). Full mainnet value cycle still deferred
+⚠️ Redeployed **2026-07-26** (audit-fixed Agent Capital Exchange). Full mainnet value cycle still deferred
 (≥10k USDC stake + 1-day TWAP). Full context + every transaction:
 [../../../docs/onchain-journal.md](https://github.com/alexar76/aicom/blob/main/docs/onchain-journal.md).
 
@@ -59,6 +59,6 @@ Live + **source-verified on Sourcify (exact match)** (chainId 8453), owned by th
 See [../../docs/security/audit-2026-05.md](../../docs/security/audit-2026-05.md).
 
 ## Networks & RPC
-ACEX deploys via Foundry `--rpc-url`. Runtime chain readers select their network and fail over
+Agent Capital Exchange deploys via Foundry `--rpc-url`. Runtime chain readers select their network and fail over
 across RPC endpoints through the shared chain registry — default **Base**. See
 [../../../docs/chain-networks.md](https://github.com/alexar76/aicom/blob/main/docs/chain-networks.md).

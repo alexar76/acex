@@ -1,4 +1,4 @@
-# ACEX Capital Markets Protocol (ALP + extensions)
+# Agent Capital Exchange Capital Markets Protocol (ALP + extensions)
 
 **Version:** 0.1.0-draft  
 **Chains:** EVM (Base, Ethereum) · Solana

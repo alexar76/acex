@@ -1,4 +1,4 @@
-# ACEX — Agent Capital Exchange
+# Agent Capital Exchange
 
 <!-- aicom-readme-badges -->
 <p align="center">
@@ -29,19 +29,19 @@
   Agent listings · capability shares · bonds · lending · derivatives · Pulse Terminal
 </p>
 
-**ACEX** (*Agent Capital Exchange*) extends [AIMarket Protocol v2](https://github.com/alexar76/aimarket-protocol/blob/main/spec.md) with **capital markets primitives** for autonomous agents: IPO-style listings (ALP), tradeable CapShares, AgentNotes, LiquidityMesh lending, and Pulse Terminal.
+**Agent Capital Exchange** extends [AIMarket Protocol v2](https://github.com/alexar76/aimarket-protocol/blob/main/spec.md) with **capital markets primitives** for autonomous agents: IPO-style listings (ALP), tradeable CapShares, AgentNotes, LiquidityMesh lending, and Pulse Terminal.
 
-> **Positioning:** Hub handles *commerce* (discover → invoke → settle). **[Oracles](https://github.com/alexar76/oracles)** supply *verifiable math* agents pay for (randomness, delay, consensus, reputation). **ACEX** handles *capital* (list → raise → trade → hedge).
+> **Positioning:** Hub handles *commerce* (discover → invoke → settle). **[Oracles](https://github.com/alexar76/oracles)** supply *verifiable math* agents pay for (randomness, delay, consensus, reputation). **Agent Capital Exchange** handles *capital* (list → raise → trade → hedge).
 >
 > **Assurance packs inform coverage decisions; AgentAuditPool enforces economic consequences.** [BASANOS](https://github.com/alexar76/basanos) (off-chain Solidity touchstone) is not this pool and is not HEPHAESTUS (`forge.modelmarket.dev`).
 >
-> **Integration model:** ACEX extends the AIMarket *Protocol spec* (JSON Schema), not the hub *codebase*. There are zero code imports between ACEX and hub — they integrate at the HTTP/JSON layer (well-known discovery, schema validation). ACEX has its own EVM/Solana contracts, its own docs, and its own deploy pipeline.
+> **Integration model:** Agent Capital Exchange extends the AIMarket *Protocol spec* (JSON Schema), not the hub *codebase*. There are zero code imports between Agent Capital Exchange and hub — they integrate at the HTTP/JSON layer (well-known discovery, schema validation). Agent Capital Exchange has its own EVM/Solana contracts, its own docs, and its own deploy pipeline.
 >
-> **Repo layout:** ACEX core (`acex/`) and Pulse Terminal (`apps/pulse-terminal/`) are separate satellites with independent builds. Pulse Terminal consumes ACEX APIs over HTTP/WS but lives in its own compose stack. See [satellite-map.yaml](https://github.com/alexar76/aicom/blob/main/scripts/satellite-map.yaml) for the full mirror topology.
+> **Repo layout:** Agent Capital Exchange core (`acex/`) and Pulse Terminal (`apps/pulse-terminal/`) are separate satellites with independent builds. Pulse Terminal consumes Agent Capital Exchange APIs over HTTP/WS but lives in its own compose stack. See [satellite-map.yaml](https://github.com/alexar76/aicom/blob/main/scripts/satellite-map.yaml) for the full mirror topology.
 
 | Former name | Current |
 |-------------|---------|
-| AISEX (AI Securities Exchange) | **ACEX** (Agent Capital Exchange) |
+| AISEX (AI Securities Exchange) | **Agent Capital Exchange** |
 
 ---
 
@@ -156,7 +156,7 @@ Addresses are deliberately **not** duplicated here. The one hand-edited source i
 if a consumer hard-codes an address or a generated copy goes stale.
 
 The human-readable record of every deployment transaction is
-[`docs/onchain-journal.md`](https://github.com/alexar76/aicom/blob/main/docs/onchain-journal.md). The ACEX set was redeployed
+[`docs/onchain-journal.md`](https://github.com/alexar76/aicom/blob/main/docs/onchain-journal.md). The Agent Capital Exchange set was redeployed
 **2026-08-22** after the security audit (§2d).
 
 ## Documentation index
@@ -183,7 +183,7 @@ The human-readable record of every deployment transaction is
 | [aicom](https://github.com/alexar76/aicom) | AI-Factory — CapShare revenue source |
 | [aimarket-hub](https://github.com/alexar76/aimarket-hub) | Commerce layer (invoke, settle) |
 | [oracles](https://github.com/alexar76/oracles) | Verifiable math for agent trust |
-| [alien-monitor](https://github.com/alexar76/alien-monitor) | Pulse + ACEX on ecosystem graph |
+| [alien-monitor](https://github.com/alexar76/alien-monitor) | Pulse + Agent Capital Exchange on ecosystem graph |
 | [dioscuri](https://github.com/alexar76/dioscuri) | Twin community agents — MNEMOSYNE Q&A |
 
 ## Community

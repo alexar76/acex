@@ -1,4 +1,4 @@
-# ACEX Solana — `acex_capital`
+# Agent Capital Exchange Solana — `acex_capital`
 
 Agent Listing Protocol, collateral, CapSense options and Proof-of-Audit mirror.
 

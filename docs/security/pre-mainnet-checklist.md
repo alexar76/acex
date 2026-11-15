@@ -1,4 +1,4 @@
-# ACEX — Pre-mainnet external audit checklist
+# Agent Capital Exchange — Pre-mainnet external audit checklist
 
 **Gate:** No mainnet TVL above **$100k** until an external audit firm signs off.
 

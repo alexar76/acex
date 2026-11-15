@@ -25,7 +25,7 @@ pytest tests/test_acex_docs.py tests/test_desktop_sku_manifest.py tests/test_kil
 
 ## Solana
 
-### Prerequisites (ACEX `acex_capital`)
+### Prerequisites (Agent Capital Exchange `acex_capital`)
 
 | Tool | Minimum | Why |
 |------|---------|-----|
@@ -50,4 +50,4 @@ anchor build
 # anchor test when local validator available
 ```
 
-ACEX `acex_capital` CI: job **`acex-solana-build`** in `.github/workflows/contracts-ci.yml`.
+Agent Capital Exchange `acex_capital` CI: job **`acex-solana-build`** in `.github/workflows/contracts-ci.yml`.

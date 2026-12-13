@@ -7,8 +7,14 @@ import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol
 import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
 import {Ownable2Step} from "@openzeppelin/contracts/access/Ownable2Step.sol";
 import {Pausable} from "@openzeppelin/contracts/utils/Pausable.sol";
+import {Math} from "@openzeppelin/contracts/utils/math/Math.sol";
 
 /// @title PulseAMM — constant-product AMM for CapShare / USDC pairs
+/// @notice Liquidity is not locked. Anyone may add it in proportion to the reserves and receives pool shares; a
+///         provider may take its share back at any time, paused or not. One thing stays: the pool must keep at least
+///         MIN_INITIAL_USDC (and MIN_RESERVE shares) while it exists, because {AgentAuditPool} reads its reserves as
+///         the price oracle for defaults, and that floor is what makes moving the price cost as much as a default
+///         can win. Adding or removing liquidity in proportion does not move the price.
 contract PulseAMM is ReentrancyGuard, Ownable2Step, Pausable {
     using SafeERC20 for IERC20;
 
@@ -18,6 +24,7 @@ contract PulseAMM is ReentrancyGuard, Ownable2Step, Pausable {
     error InsufficientLiquidity();
     error BelowMinimumLiquidity();
     error WrongQuoteToken();
+    error InsufficientLiquidityShares();
 
     /// @dev Floor below which a reserve may not be driven by a swap. A near-empty pool yields a
     ///      cheaply-manipulable spot price, which the AgentAuditPool oracle reads — so we forbid
@@ -35,6 +42,8 @@ contract PulseAMM is ReentrancyGuard, Ownable2Step, Pausable {
 
     event PoolCreated(address indexed shareToken, address indexed usdc, uint256 shareReserve, uint256 usdcReserve);
     event Swapped(address indexed shareToken, address indexed trader, bool shareToUsdc, uint256 amountIn, uint256 amountOut);
+    event LiquidityAdded(address indexed shareToken, address indexed provider, uint256 shares, uint256 usdc, uint256 liquidity);
+    event LiquidityRemoved(address indexed shareToken, address indexed provider, uint256 shares, uint256 usdc, uint256 liquidity);
 
     struct Pool {
         IERC20 shareToken;
@@ -45,6 +54,10 @@ contract PulseAMM is ReentrancyGuard, Ownable2Step, Pausable {
     }
 
     mapping(address => Pool) public pools;
+    /// @notice Pool shares outstanding per pool, and each provider's balance of them (kept outside {Pool} so the
+    ///         `pools` getter that {AgentAuditPool} decodes keeps its shape).
+    mapping(address => uint256) public totalLiquidity;
+    mapping(address => mapping(address => uint256)) public liquidityOf;
     mapping(address => bool) public marketMakers;
 
     /// @notice The one token every pool is quoted in (USDC). Set once by the owner. The
@@ -110,7 +123,82 @@ contract PulseAMM is ReentrancyGuard, Ownable2Step, Pausable {
             active: true
         });
         priceCumulativeTimestamp[shareToken] = block.timestamp;
+        uint256 liquidity = Math.sqrt(initialShares * initialUsdc);
+        totalLiquidity[shareToken] = liquidity;
+        liquidityOf[shareToken][msg.sender] = liquidity;
         emit PoolCreated(shareToken, usdc, initialShares, initialUsdc);
+        emit LiquidityAdded(shareToken, msg.sender, initialShares, initialUsdc, liquidity);
+    }
+
+    /// @notice Add liquidity in proportion to the reserves. Takes at most the amounts given (the one that is not
+    ///         binding is reduced to the reserve ratio) and mints pool shares, rounded down.
+    function addLiquidity(address shareToken, uint256 maxShares, uint256 maxUsdc, uint256 minLiquidity)
+        external
+        nonReentrant
+        whenNotPaused
+        returns (uint256 sharesIn, uint256 usdcIn, uint256 liquidity)
+    {
+        Pool storage p = pools[shareToken];
+        if (!p.active) revert PoolNotFound();
+        _snapshotBlockStart(p, shareToken);
+        uint256 rs = p.reserveShare;
+        uint256 ru = p.reserveUsdc;
+        usdcIn = Math.mulDiv(maxShares, ru, rs, Math.Rounding.Ceil);
+        if (usdcIn <= maxUsdc) {
+            sharesIn = maxShares;
+        } else {
+            usdcIn = maxUsdc;
+            sharesIn = Math.mulDiv(maxUsdc, rs, ru, Math.Rounding.Ceil);
+        }
+        uint256 total = totalLiquidity[shareToken];
+        liquidity = Math.min(Math.mulDiv(sharesIn, total, rs), Math.mulDiv(usdcIn, total, ru));
+        if (liquidity == 0 || liquidity < minLiquidity) revert InsufficientLiquidityShares();
+        p.shareToken.safeTransferFrom(msg.sender, address(this), sharesIn);
+        p.usdc.safeTransferFrom(msg.sender, address(this), usdcIn);
+        p.reserveShare = rs + sharesIn;
+        p.reserveUsdc = ru + usdcIn;
+        totalLiquidity[shareToken] = total + liquidity;
+        liquidityOf[shareToken][msg.sender] += liquidity;
+        emit LiquidityAdded(shareToken, msg.sender, sharesIn, usdcIn, liquidity);
+    }
+
+    /// @notice Take back `liquidity` pool shares as their part of both reserves, rounded down. Works while paused:
+    ///         pausing stops trading, it does not hold providers' money. Refused if it would leave the pool below
+    ///         MIN_INITIAL_USDC or MIN_RESERVE shares, the floor the audit pool's oracle relies on.
+    function removeLiquidity(address shareToken, uint256 liquidity, uint256 minShares, uint256 minUsdc)
+        external
+        nonReentrant
+        returns (uint256 sharesOut, uint256 usdcOut)
+    {
+        Pool storage p = pools[shareToken];
+        if (!p.active) revert PoolNotFound();
+        if (liquidity == 0 || liquidityOf[shareToken][msg.sender] < liquidity) revert InsufficientLiquidityShares();
+        _snapshotBlockStart(p, shareToken);
+        uint256 total = totalLiquidity[shareToken];
+        sharesOut = Math.mulDiv(liquidity, p.reserveShare, total);
+        usdcOut = Math.mulDiv(liquidity, p.reserveUsdc, total);
+        if (sharesOut < minShares || usdcOut < minUsdc) revert InsufficientOutput();
+        if (p.reserveUsdc - usdcOut < MIN_INITIAL_USDC || p.reserveShare - sharesOut < MIN_RESERVE) {
+            revert BelowMinimumLiquidity();
+        }
+        liquidityOf[shareToken][msg.sender] -= liquidity;
+        totalLiquidity[shareToken] = total - liquidity;
+        p.reserveShare -= sharesOut;
+        p.reserveUsdc -= usdcOut;
+        p.shareToken.safeTransfer(msg.sender, sharesOut);
+        p.usdc.safeTransfer(msg.sender, usdcOut);
+        emit LiquidityRemoved(shareToken, msg.sender, sharesOut, usdcOut, liquidity);
+    }
+
+    /// @notice Pool shares to take back to leave exactly the floor, for a provider that wants out as far as allowed.
+    function maxRemovableLiquidity(address shareToken, address provider) external view returns (uint256) {
+        Pool storage p = pools[shareToken];
+        uint256 own = liquidityOf[shareToken][provider];
+        if (!p.active || own == 0 || p.reserveUsdc <= MIN_INITIAL_USDC || p.reserveShare <= MIN_RESERVE) return 0;
+        uint256 total = totalLiquidity[shareToken];
+        uint256 byUsdc = Math.mulDiv(p.reserveUsdc - MIN_INITIAL_USDC, total, p.reserveUsdc);
+        uint256 byShare = Math.mulDiv(p.reserveShare - MIN_RESERVE, total, p.reserveShare);
+        return Math.min(own, Math.min(byUsdc, byShare));
     }
 
     /// @notice Swap CapShares → USDC

@@ -305,6 +305,70 @@ contract AgentAuditPoolTest is Test {
         assertEq(auditPool.lockedStake(auditor1), 0);
     }
 
+    // ── 2026-12 review: rewards with no insuring cover, default with no notes ──
+
+    function test_fundAuditRewards_refuses_when_no_cover_is_insuring() public {
+        _stake(auditor1, 50_000e6);
+        vm.prank(agent);
+        registry.applyForListing(listingId, keccak256("meta"));
+        vm.prank(auditor1);
+        auditPool.coverListing(listingId, 10_000e6, 9000);   // cover exists but is not insuring yet
+
+        usdc.approve(address(auditPool), 1_000e6);
+        uint256 before = usdc.balanceOf(address(this));
+        vm.expectRevert(AgentAuditPool.NoActiveCover.selector);
+        auditPool.fundAuditRewards(listingId, 1_000e6);
+        assertEq(usdc.balanceOf(address(this)), before);  // nothing left stranded on the pool
+
+        vm.expectRevert(AgentAuditPool.NoActiveCover.selector);
+        auditPool.fundAuditRewards(keccak256("no-such-listing"), 1_000e6);
+    }
+
+    function test_fundAuditRewards_pays_out_every_unit() public {
+        _stake(auditor1, 50_000e6);
+        _stake(auditor2, 50_000e6);
+        vm.prank(agent);
+        registry.applyForListing(listingId, keccak256("meta"));
+        vm.prank(auditor1);
+        auditPool.coverListing(listingId, 10_000e6, 9000);
+        vm.prank(auditor2);
+        auditPool.coverListing(listingId, 20_000e6, 8000);
+        registry.approveListing(listingId, "Alpha Agent", "AAIX", 1_000_000e18);
+
+        uint256 amount = 1_000_001;   // does not split evenly 1:2
+        usdc.approve(address(auditPool), amount);
+        auditPool.fundAuditRewards(listingId, amount);
+        uint256 p1 = auditPool.pendingAuditRewards(listingId, auditor1);
+        uint256 p2 = auditPool.pendingAuditRewards(listingId, auditor2);
+        assertEq(p1 + p2, amount);
+        assertEq(p1, amount / 3);
+    }
+
+    function test_default_without_notes_releases_cover_and_pays_no_one() public {
+        _stake(auditor1, 50_000e6);
+        vm.prank(agent);
+        registry.applyForListing(listingId, keccak256("meta"));
+        vm.prank(auditor1);
+        auditPool.coverListing(listingId, 20_000e6, 9200);
+        registry.approveListing(listingId, "Agent", "AGT", 1_000_000e18);   // no notes issued
+
+        uint256 ownerBefore = usdc.balanceOf(auditPool.owner());
+        uint256 poolBefore = usdc.balanceOf(address(auditPool));
+        vm.warp(block.timestamp + 8 days + 31 days);   // past the capture window with no baseline
+        auditPool.triggerDefault(listingId);
+
+        assertTrue(auditPool.listingDefaulted(listingId));
+        assertEq(auditPool.lockedStake(auditor1), 0);
+        assertEq(auditPool.staked(auditor1), 50_000e6);           // released, not slashed
+        assertEq(usdc.balanceOf(auditPool.owner()), ownerBefore);  // the owner gains nothing
+        assertEq(usdc.balanceOf(address(auditPool)), poolBefore);
+        assertEq(auditPool.defaultCompensationPool(listingId), 0);
+
+        vm.prank(auditor1);
+        auditPool.unstake(50_000e6);                               // the whole stake is free again
+        assertEq(auditPool.staked(auditor1), 0);
+    }
+
     function _stake(address auditor, uint256 amount) internal {
         vm.startPrank(auditor);
         usdc.approve(address(auditPool), amount);

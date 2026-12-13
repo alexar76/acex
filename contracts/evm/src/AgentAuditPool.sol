@@ -37,6 +37,7 @@ contract AgentAuditPool is IAgentAuditPool, ReentrancyGuard, Ownable2Step, Pausa
     error NothingToClaim();
     error ExceedsClaimableNotes();
     error TooManyCoverages();
+    error NoActiveCover();
 
     uint256 public constant BPS = 10_000;
     uint256 public constant MIN_STAKE_USDC = 10_000e6;
@@ -398,31 +399,34 @@ contract AgentAuditPool is IAgentAuditPool, ReentrancyGuard, Ownable2Step, Pausa
         _executeDefault(listingId, "note_default");
     }
 
+    /// @dev Slashing exists to compensate note holders. When the listing has no notes outstanding there is nobody
+    ///      to compensate, so the insuring cover is released back to its auditors instead of being slashed: no
+    ///      stake goes to the owner (it used to, which made the owner the beneficiary of a default) and none stays
+    ///      on the contract unclaimable. The listing is still marked defaulted.
     function _executeDefault(bytes32 listingId, string memory reason) internal {
         listingDefaulted[listingId] = true;
+
+        address noteToken = vault.listingNote(listingId);
+        uint256 noteSupply = noteToken == address(0) ? 0 : IERC20(noteToken).totalSupply();
 
         uint256 slashTotal;
         Coverage[] storage covs = _coverages[listingId];
         for (uint256 i = 0; i < covs.length; i++) {
             Coverage storage c = covs[i];
             if (c.phase != CoveragePhase.Insuring) continue;
-            slashTotal += c.coverAmount;
             lockedStake[c.auditor] -= c.coverAmount;
+            if (noteSupply == 0) {
+                c.phase = CoveragePhase.Released;
+                emit CoverageReleased(listingId, c.auditor, c.coverAmount);
+                continue;
+            }
+            slashTotal += c.coverAmount;
             staked[c.auditor] -= c.coverAmount;
             c.phase = CoveragePhase.Slashed;
         }
 
-        address noteToken = vault.listingNote(listingId);
-        uint256 noteSupply;
-        if (noteToken != address(0)) {
-            noteSupply = IERC20(noteToken).totalSupply();
-            if (slashTotal > 0 && noteSupply > 0) {
-                AgentNoteToken(noteToken).freezeForDefault();
-                defaultNoteSupply[listingId] = noteSupply;
-            }
-        }
-
-        if (noteSupply > 0 && slashTotal > 0) {
+        if (slashTotal > 0) {
+            AgentNoteToken(noteToken).freezeForDefault();
             // Store the ORIGINAL slash + note supply; payout is computed proportionally with a
             // single division at claim time (no two-stage rounding loss). compensationPerNoteE6
             // is retained only as a lossy display value in the event.
@@ -430,9 +434,6 @@ contract AgentAuditPool is IAgentAuditPool, ReentrancyGuard, Ownable2Step, Pausa
             defaultNoteSupply[listingId] = noteSupply;
             compensationPerNoteE6[listingId] = (slashTotal * 1e18) / noteSupply;
             defaultCompensationPool[listingId] = slashTotal;
-        } else if (slashTotal > 0) {
-            usdc.safeTransfer(owner(), slashTotal);
-            slashTotal = 0;
         }
 
         totalCoverForListing[listingId] = 0;
@@ -479,18 +480,33 @@ contract AgentAuditPool is IAgentAuditPool, ReentrancyGuard, Ownable2Step, Pausa
     // ───────────────────────── audit rewards ─────────────────────────
 
     /// @notice Fund auditor revenue share (hub / PulseDistributor bridge sends listing fee slice).
+    /// @notice Pays audit rewards to the auditors whose cover is insuring the listing now, pro rata to cover.
+    /// @dev Reverts when no cover is insuring (before approval, after release or default): the transfer used to
+    ///      happen first and the reward then stayed on the contract with nobody able to claim it. Shares are
+    ///      rounded down and the rounding remainder goes to the last insuring auditor, so every unit sent is
+    ///      claimable.
     function fundAuditRewards(bytes32 listingId, uint256 usdcAmount) external nonReentrant whenNotPaused {
         if (usdcAmount == 0) revert InvalidAmount();
-        usdc.safeTransferFrom(msg.sender, address(this), usdcAmount);
 
         Coverage[] storage covs = _coverages[listingId];
-        uint256 total = totalCoverForListing[listingId];
-        if (total == 0) return;
+        uint256 insuring;
+        uint256 last;
+        for (uint256 i = 0; i < covs.length; i++) {
+            if (covs[i].phase != CoveragePhase.Insuring) continue;
+            insuring += covs[i].coverAmount;
+            last = i;
+        }
+        if (insuring == 0) revert NoActiveCover();
 
+        usdc.safeTransferFrom(msg.sender, address(this), usdcAmount);
+
+        uint256 paid;
         for (uint256 i = 0; i < covs.length; i++) {
             Coverage storage c = covs[i];
             if (c.phase != CoveragePhase.Insuring) continue;
-            pendingAuditRewards[listingId][c.auditor] += (usdcAmount * c.coverAmount) / total;
+            uint256 share = i == last ? usdcAmount - paid : (usdcAmount * c.coverAmount) / insuring;
+            paid += share;
+            pendingAuditRewards[listingId][c.auditor] += share;
         }
 
         emit AuditRewardFunded(listingId, usdcAmount);

@@ -48,6 +48,17 @@ Live + **source-verified on Sourcify (exact match)** (chainId 8453), owned by th
 > Redeployed **2026-10-13** from the source the 2026-10-08 live-vs-source audit found newer than the chain (a price counts for as long as it held, a baseline needs three samples, collateral is refused before the registry is set). The 2026-08-22 set it replaces held no funds and is superseded — see [`docs/onchain-journal.md`](https://github.com/alexar76/aicom/blob/main/docs/onchain-journal.md) §9 (and §2d for 08-22).
 > Canonical machine-readable source: `config/deployments/base-mainnet.json`.
 
+> **Source newer than the chain since 2026-12-12** (an outside code review): `fundAuditRewards` refuses when no cover
+> is insuring instead of keeping the USDC (and pays out every unit, rounding remainder included); a default on a
+> listing with no notes outstanding releases the cover to its auditors instead of sending the slash to `owner()`;
+> AgentLendingPool, AgentCollateralVault and PulseDistributor hand ownership over in two steps (`Ownable2Step`).
+> New tests: the three cases in `AgentAuditPool.t.sol`, `OwnershipTwoStep.t.sol`, and fuzz + invariant properties of
+> PulseAMM in `PulseAMMProperties.t.sol`. PulseAMM liquidity is no longer locked: `addLiquidity` (anyone, in proportion,
+> for pool shares) and `removeLiquidity` (a provider's own share, any time, also while paused), down to the floor the
+> audit pool's oracle relies on (MIN_INITIAL_USDC and MIN_RESERVE stay in the pool); `maxRemovableLiquidity` says how
+> much. Proportional adds and removals do not move the price or the block-start price (`PulseAMMLiquidity.t.sol`).
+> The demo contracts above are unchanged until a redeploy.
+
 | PulseDistributor | [`0x325aC681FDd14c23DE074c15ac2Ed07702e38596`](https://basescan.org/address/0x325aC681FDd14c23DE074c15ac2Ed07702e38596) |
 
 ⚠️ Redeployed **2026-07-26** (audit-fixed Agent Capital Exchange). Full mainnet value cycle still deferred

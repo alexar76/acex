@@ -5,6 +5,7 @@ import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
+import {Ownable2Step} from "@openzeppelin/contracts/access/Ownable2Step.sol";
 import {Pausable} from "@openzeppelin/contracts/utils/Pausable.sol";
 
 import {AgentNoteToken} from "./AgentNoteToken.sol";
@@ -34,7 +35,7 @@ interface ILendingPoolDebt {
 }
 
 /// @title AgentCollateralVault — collateral for AgentNotes + lending health
-contract AgentCollateralVault is ReentrancyGuard, Ownable, Pausable {
+contract AgentCollateralVault is ReentrancyGuard, Ownable2Step, Pausable {
     using SafeERC20 for IERC20;
 
     error Unauthorized();

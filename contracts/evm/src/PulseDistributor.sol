@@ -4,6 +4,7 @@ pragma solidity 0.8.28;
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
+import {Ownable2Step} from "@openzeppelin/contracts/access/Ownable2Step.sol";
 import {MerkleProof} from "@openzeppelin/contracts/utils/cryptography/MerkleProof.sol";
 
 /// @title PulseDistributor — on-chain mirror of `acex_ipo.distribute()`
@@ -15,7 +16,7 @@ import {MerkleProof} from "@openzeppelin/contracts/utils/cryptography/MerkleProo
 /// Leaf encoding (must match aimarket_hub/acex_merkle.make_leaf):
 ///   leaf = keccak256(bytes.concat(keccak256(abi.encode(uint256 index, address account, uint256 amount))))
 /// Inner nodes use OpenZeppelin's commutative (sorted) hashing via MerkleProof.
-contract PulseDistributor is Ownable {
+contract PulseDistributor is Ownable2Step {
     using SafeERC20 for IERC20;
 
     struct Epoch {

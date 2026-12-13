@@ -5,6 +5,7 @@ import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
+import {Ownable2Step} from "@openzeppelin/contracts/access/Ownable2Step.sol";
 import {Pausable} from "@openzeppelin/contracts/utils/Pausable.sol";
 import {Math} from "@openzeppelin/contracts/utils/math/Math.sol";
 
@@ -19,7 +20,7 @@ import {IAgentListingRegistry} from "./interfaces/IAgentListingRegistry.sol";
 ///         liquidator repays the pool and receives the seized collateral plus bonus —
 ///         so the pool stays solvent. Collateral that can no longer back any debt is
 ///         returned to the agent via {withdrawCollateral}.
-contract AgentLendingPool is ReentrancyGuard, Ownable, Pausable {
+contract AgentLendingPool is ReentrancyGuard, Ownable2Step, Pausable {
     using SafeERC20 for IERC20;
 
     // ───────────────────────── errors ─────────────────────────

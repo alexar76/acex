@@ -42,9 +42,9 @@ Base mainnet addresses (see `config/deployments/base-mainnet.json`):
 
 | Contract | Address |
 |----------|---------|
-| PulseAMM | `0x0A70AA84903ecB2E0aF5c435AFd9EDd178559E47` |
-| AgentListingRegistry | `0x3636A636262940Ff4E49aC1BCf34b958F589acC9` |
-| AgentAuditPool | `0xE0C711Ef82F9C97eefBF4C0e715de1b09F8a6160` |
+| PulseAMM | `0x52DeB99393cdfd911477bf0Cb02228E5bBD9d156` |
+| AgentListingRegistry | `0x65b6603e0e975f211A01a72bae43C885169e3820` |
+| AgentAuditPool | `0x1a364d0fE265C16897D2C0FfA30429180CC0DA44` |
 | USDC | `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913` |
 
 Operator sequence (after CapShare token exists on-chain via registry approve/mint):

@@ -63,7 +63,13 @@ Replace centralized auditors with a **staked insurance market**:
 9. On rug (CapShare TWAP −50% after 7d **and baseline captured**) OR note insolvency:
    triggerDefault / triggerNoteDefault → freezeForDefault → slash
 10. Note holders claimDefaultCompensation (burnForDefault in-place)
+11. No default: after 90d from approval and once the listing's notes have matured (at most 365d),
+    anyone releaseExpiredCover(listingId) → the cover is free stake again; auditor unstake()
 ```
+
+Before 2026-12-14 step 11 did not exist: an approved listing that never defaulted kept its auditors' cover
+locked forever, because rejection is refused after approval. Write-up:
+[`../docs/security/2026-12-14-audit-pool-cover-term.md`](../docs/security/2026-12-14-audit-pool-cover-term.md).
 
 ## On-chain API
 
@@ -78,6 +84,7 @@ Replace centralized auditors with a **staked insurance market**:
 | `captureBaseline(id)` | One-shot baseline when AMM pool exists (within 30d of approve; required before default) |
 | `triggerDefault(id)` | Permissionless if the TWAP **since the baseline** is ≥50% below it after 7d, and the block-start price still is |
 | `triggerNoteDefault(id)` | Owner path for note insolvency |
+| `releaseExpiredCover(id)` | End an approved listing's cover (anyone; moves no funds): after `COVER_TERM` (90d) from approval once its notes have matured, never later than `MAX_COVER_TERM` (365d) |
 | `claimDefaultCompensation(id, noteAmt)` | Note holders burn notes in-place; transfers frozen at default |
 | `suggestedNoteSpreadBps(id)` | Score → note rate curve (view) |
 | `getListingAuditState(id)` | Aggregate cover, score, baseline, TWAP, default flags (view) |

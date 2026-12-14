@@ -57,6 +57,9 @@ interface IAgentAuditPool {
 
     function onListingRejected(bytes32 listingId) external;
 
+    /// @notice End an approved listing's cover after its term (COVER_TERM, notes matured, at most MAX_COVER_TERM).
+    function releaseExpiredCover(bytes32 listingId) external;
+
     function suggestedNoteSpreadBps(bytes32 listingId) external view returns (uint256);
 
     function getListingAuditState(bytes32 listingId) external view returns (ListingAuditState memory);

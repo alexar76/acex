@@ -38,6 +38,7 @@ contract AgentAuditPool is IAgentAuditPool, ReentrancyGuard, Ownable2Step, Pausa
     error ExceedsClaimableNotes();
     error TooManyCoverages();
     error NoActiveCover();
+    error CoverTermNotOver();
 
     uint256 public constant BPS = 10_000;
     uint256 public constant MIN_STAKE_USDC = 10_000e6;
@@ -47,6 +48,15 @@ contract AgentAuditPool is IAgentAuditPool, ReentrancyGuard, Ownable2Step, Pausa
     uint256 public constant DEFAULT_WINDOW = 7 days;
     /// @dev Longer than {DEFAULT_WINDOW} so agents can seed PulseAMM liquidity first.
     uint256 public constant BASELINE_CAPTURE_WINDOW = 30 days;
+    /// @dev How long an approved listing's cover insures it. Before 2026-12-14 cover had no term: once a
+    ///      listing was approved, only a default released it (rejection is refused after approval), so an
+    ///      auditor's stake on a listing that never defaulted could not be unstaked, ever. Now anyone may
+    ///      end the cover once COVER_TERM has passed since approval and the listing's notes, if any, have
+    ///      matured (until then they are what the cover protects); MAX_COVER_TERM bounds that wait, so a
+    ///      far maturity cannot lock an auditor for longer. Longer than {BASELINE_CAPTURE_WINDOW}, so the
+    ///      "baseline never established" default stays reachable while the cover runs.
+    uint256 public constant COVER_TERM = 90 days;
+    uint256 public constant MAX_COVER_TERM = 365 days;
     /// @dev Minimum TWAP observation time that must accumulate before a baseline can be captured,
     ///      so the baseline is a time-weighted average over a real window — not a single-block /
     ///      low-volume spot price an attacker can seed and snapshot.
@@ -233,6 +243,22 @@ contract AgentAuditPool is IAgentAuditPool, ReentrancyGuard, Ownable2Step, Pausa
     }
 
     function onListingRejected(bytes32 listingId) external onlyRegistry {
+        _releaseListingCoverage(listingId);
+    }
+
+    /// @notice End an approved listing's cover once its term is over and give the auditors their stake back
+    ///         as free stake. Callable by anyone: it moves no funds, it only ends the insurance.
+    function releaseExpiredCover(bytes32 listingId) external nonReentrant {
+        if (listingDefaulted[listingId]) revert AlreadyDefaulted();
+        IAgentListingRegistry.Listing memory L = registry.getListing(listingId);
+        if (L.status != IAgentListingRegistry.ListingStatus.Approved) revert InvalidListing();
+        uint256 approved = approvedAt[listingId];
+        if (block.timestamp < approved + COVER_TERM) revert CoverTermNotOver();
+        if (block.timestamp < approved + MAX_COVER_TERM) {
+            address noteToken = vault.listingNote(listingId);
+            if (noteToken != address(0) && !AgentNoteToken(noteToken).isMatured()) revert CoverTermNotOver();
+        }
+        if (totalCoverForListing[listingId] == 0) revert NoActiveCover();
         _releaseListingCoverage(listingId);
     }
 

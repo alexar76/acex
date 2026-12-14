@@ -39,16 +39,16 @@ Live + **source-verified on Sourcify (exact match)** (chainId 8453), owned by th
 
 | Contract | Address |
 |---|---|
-| AgentCollateralVault | [`0xdAa073EDCA17328188Afe5A83394Fc7b5E42081c`](https://basescan.org/address/0xdAa073EDCA17328188Afe5A83394Fc7b5E42081c) |
-| AgentListingRegistry | [`0x3636A636262940Ff4E49aC1BCf34b958F589acC9`](https://basescan.org/address/0x3636A636262940Ff4E49aC1BCf34b958F589acC9) |
-| AgentLendingPool | [`0x51a61d25b799C17A012eB671e3EDe2569E2d9C3d`](https://basescan.org/address/0x51a61d25b799C17A012eB671e3EDe2569E2d9C3d) |
-| PulseAMM | [`0x0A70AA84903ecB2E0aF5c435AFd9EDd178559E47`](https://basescan.org/address/0x0A70AA84903ecB2E0aF5c435AFd9EDd178559E47) |
-| AgentAuditPool | [`0xE0C711Ef82F9C97eefBF4C0e715de1b09F8a6160`](https://basescan.org/address/0xE0C711Ef82F9C97eefBF4C0e715de1b09F8a6160) |
+| AgentCollateralVault | [`0xAAAB1FF8dE14138908C6c1643B644A768ee518eb`](https://basescan.org/address/0xAAAB1FF8dE14138908C6c1643B644A768ee518eb) |
+| AgentListingRegistry | [`0x65b6603e0e975f211A01a72bae43C885169e3820`](https://basescan.org/address/0x65b6603e0e975f211A01a72bae43C885169e3820) |
+| AgentLendingPool | [`0x3Ac408D6dEA7A023c58756A3a1DE2af7d09118EC`](https://basescan.org/address/0x3Ac408D6dEA7A023c58756A3a1DE2af7d09118EC) |
+| PulseAMM | [`0x52DeB99393cdfd911477bf0Cb02228E5bBD9d156`](https://basescan.org/address/0x52DeB99393cdfd911477bf0Cb02228E5bBD9d156) |
+| AgentAuditPool | [`0x1a364d0fE265C16897D2C0FfA30429180CC0DA44`](https://basescan.org/address/0x1a364d0fE265C16897D2C0FfA30429180CC0DA44) |
 
-> Redeployed **2026-10-13** from the source the 2026-10-08 live-vs-source audit found newer than the chain (a price counts for as long as it held, a baseline needs three samples, collateral is refused before the registry is set). The 2026-08-22 set it replaces held no funds and is superseded — see [`docs/onchain-journal.md`](https://github.com/alexar76/aicom/blob/main/docs/onchain-journal.md) §9 (and §2d for 08-22).
+> Redeployed **2026-12-14**: an auditor's cover on an approved listing now ends after a term (`releaseExpiredCover`: 90 days after approval and once the listing's notes have matured, never later than 365 days). Before, only a default released it, so stake covering a listing that never defaulted could not be unstaked. The 2026-10-13 set it replaces held no funds, was paused and is superseded — see [`docs/onchain-journal.md`](https://github.com/alexar76/aicom/blob/main/docs/onchain-journal.md) §10 (§9 for 10-13, §2d for 08-22) and the write-up [`acex/docs/security/2026-12-14-audit-pool-cover-term.md`](../../docs/security/2026-12-14-audit-pool-cover-term.md).
 > Canonical machine-readable source: `config/deployments/base-mainnet.json`.
 
-> **Source newer than the chain since 2026-12-12** (an outside code review): `fundAuditRewards` refuses when no cover
+> **On chain since the 2026-12-14 redeploy** (from an outside code review of 2026-12-12): `fundAuditRewards` refuses when no cover
 > is insuring instead of keeping the USDC (and pays out every unit, rounding remainder included); a default on a
 > listing with no notes outstanding releases the cover to its auditors instead of sending the slash to `owner()`;
 > AgentLendingPool, AgentCollateralVault and PulseDistributor hand ownership over in two steps (`Ownable2Step`).
@@ -57,7 +57,7 @@ Live + **source-verified on Sourcify (exact match)** (chainId 8453), owned by th
 > for pool shares) and `removeLiquidity` (a provider's own share, any time, also while paused), down to the floor the
 > audit pool's oracle relies on (MIN_INITIAL_USDC and MIN_RESERVE stay in the pool); `maxRemovableLiquidity` says how
 > much. Proportional adds and removals do not move the price or the block-start price (`PulseAMMLiquidity.t.sol`).
-> The demo contracts above are unchanged until a redeploy.
+> The 2026-12-14 set above carries these changes and the audit pool's cover term ([`../../docs/security/2026-12-14-audit-pool-cover-term.md`](../../docs/security/2026-12-14-audit-pool-cover-term.md)).
 
 | PulseDistributor | [`0x325aC681FDd14c23DE074c15ac2Ed07702e38596`](https://basescan.org/address/0x325aC681FDd14c23DE074c15ac2Ed07702e38596) |
 

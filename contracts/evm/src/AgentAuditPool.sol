@@ -488,6 +488,11 @@ contract AgentAuditPool is IAgentAuditPool, ReentrancyGuard, Ownable2Step, Pausa
         if (newTotal > supply) revert ExceedsClaimableNotes();
 
         // Single division (numerator kept large) → no two-stage rounding loss.
+        // This is order-independent ONLY because the notes are frozen at the default
+        // (AgentNoteToken.freezeForDefault in triggerNoteDefault): no note can move between two
+        // claims, so `supply` and every holder's balance stay what they were at the default.
+        // Do not let notes transfer, mint or merge after a default without revisiting this
+        // line; test/AgentAuditPoolClaims.t.sol checks that two claim orders pay the same.
         uint256 payout = (noteAmount * slashTotal) / supply;
         if (payout == 0) revert NothingToClaim();
         if (payout > defaultCompensationPool[listingId]) {

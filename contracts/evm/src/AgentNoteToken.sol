@@ -72,6 +72,9 @@ contract AgentNoteToken is ERC20, Ownable2Step {
     }
 
     /// @notice Freeze secondary transfers when a listing defaults (claim window only).
+    /// @dev AgentAuditPool.claimDefaultCompensation pays each holder with one division over the
+    ///      supply recorded at the default; that is fair in any claim order only while notes stay
+    ///      frozen here. Keep transfers, mints and merges blocked after a default.
     function freezeForDefault() external onlyAuditPool {
         defaultFrozen = true;
     }

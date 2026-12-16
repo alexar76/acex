@@ -2,7 +2,7 @@
 
 **Status:** fixed in source (d2ac354ac) and redeployed on Base the same day. Nobody was harmed: no deployed pool held
 any stake.
-**Reported by:** M1sh (Discord), 2026-12-14 12:34 UTC, with a proof of concept that was offered but not needed. We
+**Reported by:** [M1sh](https://x.com/M1sh21xl) (Discord), 2026-12-14 12:34 UTC, with a proof of concept that was offered but not needed. We
 reproduced the issue ourselves.
 **Severity:** medium. An auditor's stake could be frozen with no time limit. No funds could be taken by anyone.
 **Issue:** _(link added once the tracking issue is open)_
